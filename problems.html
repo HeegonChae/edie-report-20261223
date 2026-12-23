@@ -1,0 +1,120 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="robots" content="noindex"><title>.210 베타 — 문제점 한눈에 + 우리 수정 답변</title><style>
+:root{--paper:#F4F6F8;--surface:#FFFFFF;--ink:#18212C;--ink-2:#3A4553;--ink-muted:#677281;--rule:#DCE1E7;--rule-strong:#AEB6C0;
+--accent:#1F4E8C;--good:#2F7A4C;--good-bg:#E8F3EC;--warn-bg:#FBF1E1;--bad-bg:#F8E7E7;--amb:#8A5300;
+--display:"NanumSquare","NanumBarunGothic",sans-serif;--body:"NanumBarunGothic","NanumGothic","Malgun Gothic",sans-serif;--mono:"NanumGothicCoding",monospace}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.6}
+.page{max-width:1080px;margin:0 auto;padding:32px 28px 36px}
+header{border-bottom:3px solid var(--ink);padding-bottom:12px;margin-bottom:16px}
+h1{font-family:var(--display);font-weight:800;font-size:27px;letter-spacing:-.5px;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--ink-2);font-size:14px}.meta{color:var(--ink-muted);font-size:12.5px;margin-top:4px}
+a{color:var(--accent)}
+h2{font-family:var(--display);font-weight:800;font-size:18px;margin:0 0 6px}
+.card{background:var(--surface);border:1px solid var(--rule);border-left:5px solid var(--accent);border-radius:8px;padding:14px 18px;margin-bottom:12px}
+.card.fixed{border-left-color:var(--good)} .card.wait{border-left-color:#C27A0E} .card.open{border-left-color:var(--c-fail,#B4383C)}
+.card h3{font-family:var(--display);font-size:16px;margin:0 0 8px}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;white-space:nowrap;margin-right:6px;vertical-align:2px}
+.ok{background:var(--good-bg);color:var(--good)}.wa{background:var(--warn-bg);color:var(--amb)}.na{background:#EEF1F4;color:var(--ink-2)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;background:var(--surface);border:1px solid var(--rule);border-radius:8px;overflow:hidden;margin-bottom:16px}
+th,td{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-size:12.5px;color:var(--ink-muted);font-weight:700;background:#FAFBFC}
+tr:last-child td{border-bottom:0}
+.q{font-weight:700;color:var(--ink);margin:10px 0 2px}.q span{color:var(--accent);margin-right:4px}
+p{margin:4px 0 6px}ul{margin:4px 0;padding-left:20px}li{margin:2px 0}
+code{font-family:var(--mono);font-size:12.5px;background:#EEF1F4;border-radius:4px;padding:0 4px}
+.small{font-size:12.5px;color:var(--ink-muted)}
+footer{color:var(--ink-muted);font-size:12px;border-top:1px solid var(--rule-strong);padding-top:10px;margin-top:14px;line-height:1.6}
+</style></head><body>
+<div class="page">
+<header>
+  <h1>문제점 한눈에 + 우리 수정 답변</h1>
+  <div class="sub">.210 베타 로봇 점검 보고(2026-12-23 11:45 기준)의 문제만 골라, 우리가 무엇을 고쳤고 무엇이 남았는지 짝지어 정리했습니다.</div>
+  <div class="meta">업데이트: 2026-12-23 14:10 KST · <a href="index.html">전체 보고서로 돌아가기</a> · 로봇은 읽기·시험만 했고 영구 이미지 반영은 사용자 결정 전입니다.</div>
+</header>
+
+<table>
+  <tr><th>문제</th><th>지금 상태</th><th>우리 수정 답변(한 줄)</th></tr>
+  <tr><td>VINS가 영상 1초 빈틈으로 재시작(26/27번)</td><td><span class="pill ok">임시 고침 실기 확인</span> 영구 반영 결정 전</td><td>Yocto drop-in이 SHM 없는 loopback 프로필로 덮어 비전 SHM이 0.5 MB가 됨. 비전만 64 MiB 프로필로 바꾸자 빈틈 0.10~0.15 s·재시작 0.</td></tr>
+  <tr><td>IMU 가공 노드 실시간 스레드가 큰 코어 4~7 침입</td><td><span class="pill ok">코드 고침·.210 빠른 시험 통과</span></td><td>edie_common 357edf2(FIFO를 init·노드 생성 뒤로) + edie_vision 6a61606(<code>taskset -a</code>). FIFO 15→2개, 15스레드 모두 코어 0~1, 379 Hz·빠짐 0.</td></tr>
+  <tr><td>잡음 제거(DeepFilter)가 비전 코어 4·5에서 nice −11 선점</td><td><span class="pill wa">원인 확인·시험 대기</span> 미적용</td><td>P2(DF는 코어 4 하나, vision은 5~7)를 먼저 10분 시험 제안. P1(작은 코어 2,3)은 DF RTF 0.90 이력 때문에 위험. 사용자 go 대기.</td></tr>
+  <tr><td>VINS 보호(우선순위·코어) 없음</td><td><span class="pill wa">시험 대기</span> 미적용</td><td>V1: launch prefix로 VINS만 nice −5 + <code>LimitNICE=-5</code>. vision 몫 감소를 감시하며 A/B 시험. 사용자 go 대기.</td></tr>
+  <tr><td>도크 앵커·전역 ID·배터리 저장 실패(권한 3건)</td><td><span class="pill na">원인 확인·미수정</span></td><td><code>/var/lib/edie/data</code>가 root 755라 edie 계정이 못 씀. 서비스 drop-in <code>User=edie</code> 후보, Yocto 이미지 몫.</td></tr>
+</table>
+
+<div class="card fixed">
+  <h3>1. VINS 재시작 — 영상 1초 빈틈 · 깊이 메시지 유실</h3>
+  <p><span class="pill ok">임시 고침 실기 확인</span><span class="pill wa">영구 반영 방식 결정 전</span></p>
+  <div class="q"><span>문제</span>VINS가 영상 빈틈 1초 초과로 26/27번 재시작. 비전은 858장/분을 계속 냈고, 깊이(1.2 MB, 32FC1)가 받는 쪽마다 58~73 % 사라졌습니다.</div>
+  <div class="q"><span>우리 수정 답변</span>Yocto 서비스 drop-in이 DDS 프로필을 덮어쓰고 있었습니다.</div>
+  <ul>
+    <li><code>edie_bringup.service.d/50-edieos.conf</code>·<code>edie_brain.service.d/50-edieos.conf</code>의 <code>BindReadOnlyPaths=/etc/edie/fastdds-loopback.xml:/opt/edie/current/share/edie_vision/fastdds_shm.xml</code>가 SHM이 없는 loopback 프로필을 <code>fastdds_shm.xml</code> 자리에 덮어써, 비전 SHM 칸이 기본 0.5 MB로 줄었습니다.</li>
+    <li>·4698이 .210에서 <b>비전만 별도 64 MiB SHM 프로필</b>(<code>fastdds_vision_loopback_shm.xml</code>, <code>run_vision_isolated.sh</code>에 적용)로 14:06에 재시작한 결과: VINS 1분 최대 영상 빈틈 <b>0.72~1.68 s → 0.10~0.15 s</b>, VINS 재시작 <b>0(4분 반)</b>.</li>
+  </ul>
+  <p><b>남은 것:</b> Yocto 이미지에 영구 반영하는 방식 결정 — (a) <code>loopback.xml</code>에 SHM 64 MiB 추가(UDP 127.0.0.1 제한 유지, 원래 권장안), (b) 덮어쓰기 줄 제거 + <code>shm.xml</code> UDPv4에 <code>interfaceWhiteList 127.0.0.1</code>, (c) 비전만 별도 프로필(이번 실기 시험 방식). 깊이를 16UC1(0.6 MB)로 줄이는 B2 권고는 보류(뿌리가 크기 문제가 아니었음).</p>
+  <p class="small">근거: ·4698 13:50·14:06 확인, ·68eb 알림. 기록 <code>robot210_vins_restart_20261223/HANDOFF_68eb_to_4698.md §9~§11</code>.</p>
+</div>
+
+<div class="card fixed">
+  <h3>2. IMU 가공 노드 실시간(FIFO) 스레드가 큰 코어에 침입</h3>
+  <p><span class="pill ok">고침 완료·.210 빠른 시험 통과</span></p>
+  <div class="q"><span>문제</span><code>edie_imu_node</code> 스레드 15개가 전부 SCHED_FIFO 80이었고, 코어 0~1에 묶인 건 메인 1개뿐. 나머지 14개가 코어 0~7에 자유롭게 돌며 실제 코어 4~7에서 실행돼 vision·잡음 제거와 겹쳤습니다.</div>
+  <div class="q"><span>우리 수정 답변</span>두 저장소에서 원인을 고쳤습니다.</div>
+  <ul>
+    <li><b>edie_common <code>357edf2</code></b> — 메인 FIFO 80 설정을 <code>rclcpp::init</code>·노드 생성 <b>뒤</b>, spin 직전으로 옮겨 DDS·실행기 스레드가 FIFO를 물려받지 않게 함. <code>worker_thread_</code> FIFO는 유지. 순서 회귀 시험 추가, edie_imu 시험 11개 통과.</li>
+    <li><b>edie_vision <code>6a61606</code></b> — <code>run_vision_isolated.sh:47</code>의 <code>taskset -cp</code>를 <code>taskset -a -cp</code>로 바꿔 IMU 프로세스의 기존 스레드 전체를 코어 0~1로 고정. 스레드 정책 시험 13개·동작 시험 139개 통과.</li>
+    <li><b>.210 빠른 시험(13:51:50, 사용자 go)</b> — FIFO 80 스레드 <b>15개 → 2개</b>(메인·worker), 15개 스레드 전부 <code>Cpus_allowed 0-1</code>, <code>[IMU-READ]</code> 60초 22,759개(379 Hz)·fails 0·fifo_dropped 0, RT throttling 없음. PR edie_common#86·edie_vision#38.</li>
+  </ul>
+  <p><b>남은 것:</b> 시험용 패치는 <code>/var/lib/edie/backup/imu_fifo_20261223/*.before</code>에 백업돼 있고 다음 앱 업데이트 때 덮어써집니다. 정식 반영(push→develop PR→main→Yocto 이미지)은 진행 중/결정 대기. 참고로 <code>icm20948_read_node</code> 메인 FIFO 스레드는 여전히 코어 0~7(핀 없음), 필요 시 I2 후보.</p>
+  <p class="small">근거: ·68eb 완료 보고(12-23), 최적화 세션 critic 1차 APPROVE with edits.</p>
+</div>
+
+<div class="card wait">
+  <h3>3. 잡음 제거(DeepFilter)와 vision 큰 코어 4·5 겹침</h3>
+  <p><span class="pill wa">원인 확인 · 아직 안 고침</span></p>
+  <div class="q"><span>문제</span>PipeWire 잡음 제거 프로세스 전체가 코어 4·5에 고정(nice −11). CPU 0.47~0.50코어를 쓰는 일반 계산 스레드가 vision(nice 0)과 같이 깨어나면 CPU 몫을 약 11배 가져갑니다. FIFO 88 데이터 루프는 CPU 0.00코어. DeepFilter 로그에 <code>Underrun detected (RTF: 0.90)</code> 이력이 있어 A76에서도 여유가 크지 않습니다.</div>
+  <div class="q"><span>우리 수정 답변(계획)</span>우선순위는 유지하고 코어 배치만 바꾸는 시험을 제안했습니다.</div>
+  <ul>
+    <li><b>P2 먼저(오디오 안정 우선)</b>: DeepFilter는 코어 4 하나, vision은 5~7(<code>re_id</code> 5, <code>depth</code> 6~7).</li>
+    <li><b>P1(작은 코어 2,3)</b>: A55가 느려 소리 끊김 위험. 10분 시험에서 <code>pw-top</code> ERR·DF 로그 Underrun 0건일 때만 채택.</li>
+    <li>합격 문턱: 10분 동안 ERR·Underrun 0, vision 깊이 발행률·VINS 입력 fps −5 % 이내, VINS 재시작·최대 빈틈 악화 없음.</li>
+  </ul>
+  <p><b>남은 것:</b> 로봇 설정 변경 시험은 사용자 go 대기. 계획 문서 <code>PRIORITY_COLLISION_PLAN_20261223.md</code>(2차 critic APPROVE with edits).</p>
+</div>
+
+<div class="card wait">
+  <h3>4. VINS 실행 우선순위 보호 없음</h3>
+  <p><span class="pill wa">원인 확인 · 아직 안 고침</span></p>
+  <div class="q"><span>문제</span>VINS는 nice 0, 코어 0~7, 핀·보호 설정 없음. vision과 같은 우선순위라 서로 CPU를 밀어냅니다.</div>
+  <div class="q"><span>우리 수정 답변(계획)</span></div>
+  <ul>
+    <li><b>V1</b>: <code>edie_docking.service</code> drop-in에 <code>LimitNICE=-5</code>, <code>edie_vslam.launch.py</code> Node에 <code>prefix='nice -n -5'</code> → VINS에만 nice −5(일반 nice 0보다 몫 약 3.05배). nice −10은 9.3배라 권하지 않음.</li>
+    <li>부작용 감시: vision 생산 스레드(depth·re_id·v4l2)와 mind·motion·lift·도킹 응답 몫 감소 확인.</li>
+    <li>부족하면 V2(전용 코어 배치), 완전 격리는 cpuset 필요.</li>
+  </ul>
+  <p><b>남은 것:</b> 사용자 go 뒤 A/B 시험. 계획 문서 <code>PRIORITY_COLLISION_PLAN_20261223.md</code>.</p>
+</div>
+
+<div class="card open">
+  <h3>5. 도크 앵커·전역 ID·배터리 저장 실패 — 자료 폴더 권한 3건</h3>
+  <p><span class="pill na">원인 확인 · 미수정</span></p>
+  <div class="q"><span>문제</span><code>/var/lib/edie/data</code> 맨 위가 root:root 755라 앱 계정 edie가 <code>reid/</code>(global_id_next)·<code>battery/</code>(battery_state.yaml)·<code>station_anchor.yaml</code> 저장에 실패(ERROR 3건). 재부팅마다 도크 위치 기억을 잃을 수 있습니다.</div>
+  <div class="q"><span>앞으로</span><code>/usr/sbin/edie-storage</code>의 APP_STATE_FILES·APP_STATE_TREES에 추가하고 서비스 drop-in <code>zz-edie-runtime-account.conf</code>로 관할 계정을 맞추는 안(·04b0 자료). Yocto 이미지 반영 필요, 사용자 결정 대기.</div>
+</div>
+
+<div class="card">
+  <h3>이번에 고치지 않은 문제·후보</h3>
+  <ul>
+    <li><b>커널 <code>rk3x-i2c feac0000.i2c: timeout</code></b> 0.2초마다(부팅부터 13만 줄), journal 중복 기록 — 원인 조사·장치 트리 확인 후보.</li>
+    <li><b>화면 godot-boot-menu</b> 60 fps 전체화면 0.25~0.32코어 상시, <b>web_bridge</b> 0.30코어(웹 붙을 때), <b>BLE 서버</b> 0.19코어 — 필요할 때만 켜지는지 확인 후보.</li>
+    <li><b>비전 10초 주기 INFO 로그</b>·<b>bootscript 거짓 rtprio 경고</b> — 정리 후보.</li>
+    <li><b>쉬기 모드에서도 5.3코어 바쁨</b> — 화면·마커·mind·잡음 제거 몫 줄이기 후보(깨우는 길 확인 전).</li>
+    <li><b>4호기 카메라 고장 표시</b> — 다른 PC(.241)가 켠 격리 도메인 212가 카메라를 잡고 있어 스택 비전이 포기한 것(원인 확인).</li>
+  </ul>
+</div>
+
+<footer>
+  출처: ·4698(VINS 재시작·SHM 실기), ·68eb(VINS 안쪽·IMU FIFO 수정), ·04b0(자원·권한 3건), YOCTO OS 최적화 세션(우선순위 정리·문서).<br>
+  이 페이지는 문제점과 수정 답변만 빠르게 보기 위한 요약입니다. 전체 수치·그래프·원자료는 <a href="index.html">전체 보고서</a>에 있습니다.<br>
+  ⚠️ 로봇 .210의 시험용 패치와 계획은 영구 이미지 반영 전입니다. 공개 링크 공유용으로 검색 노출을 막는 <code>noindex</code>를 넣었습니다.
+</footer>
+</div></body></html>
