@@ -29,16 +29,17 @@ footer{color:var(--ink-muted);font-size:12px;border-top:1px solid var(--rule-str
 <header>
   <h1>문제점 한눈에 + 우리 수정 답변</h1>
   <div class="sub">.210 베타 로봇 점검 보고(2026-12-23 11:45 기준)의 문제만 골라, 우리가 무엇을 고쳤고 무엇이 남았는지 짝지어 정리했습니다.</div>
-  <div class="meta">업데이트: 2026-12-23 15:20 KST · <a href="index.html">전체 보고서로 돌아가기</a> · 로봇은 읽기·시험만 했고 영구 이미지 반영은 사용자 결정 전입니다.</div>
+  <div class="meta">업데이트: 2026-12-23 17:10 KST · <a href="index.html">전체 보고서로 돌아가기</a> · 로봇은 읽기·시험만 했고 영구 이미지 반영은 사용자 결정 전입니다.</div>
 </header>
 
 <table>
   <tr><th>문제</th><th>지금 상태</th><th>우리 수정 답변(한 줄)</th></tr>
   <tr><td>VINS가 영상 1초 빈틈으로 재시작(26/27번)</td><td><span class="pill ok">임시 고침 실기 확인</span> 영구판 PR #40 OPEN(머지 대기)</td><td>Yocto drop-in이 SHM 없는 loopback 프로필로 덮어 비전 SHM이 0.5 MB가 됨. 비전만 64 MiB 프로필로 바꾸자 빈틈 0.10~0.15 s·재시작 0(30분 재측정 0·최대 0.302 s).</td></tr>
-  <tr><td>IMU 가공 노드 실시간 스레드가 큰 코어 4~7 침입</td><td><span class="pill ok">코드 고침·.210 빠른 시험 통과</span></td><td>edie_common 357edf2(FIFO를 init·노드 생성 뒤로) + edie_vision 6a61606(<code>taskset -a</code>). FIFO 15→2개, 15스레드 모두 코어 0~1, 379 Hz·빠짐 0. develop 머지(#86 f99fb77, #38 a2a310f), main PR #87(8bf1d10)·#39(88115d7)까지 머지 완료. 남은 것은 I2(icm20948 핀).</td></tr>
-  <tr><td>잡음 제거(DeepFilter)가 비전 코어 4·5에서 nice −11 선점</td><td><span class="pill wa">P2 시험 불합격·원복 완료</span> 다음: 경량화 조사</td><td>P2(DF 코어 4 하나 + vision 5~7)를 14:44:16~14:49:59 시험. DF underrun이 0.22/분→0.64/분(3건)으로 늘어 문턱 미달 → 원복. 다음은 DeepFilter 경량화·빌드·DSP 조사(실험 전담 세션 대기). <b>단 두 측정 창 모두 b34c bringup 재시작(14:40:59) 부하가 섞임</b>: 기준 13:44:16~14:44:16 13건 중 3건(14:41:06/16/25), P2 3건 중 14:44:54·14:45:26이 재시작 4분 안(14:48:40만 떨어짐). 재시작 직후 뺀 깨끗한 기준 약 6건/시간(0.10/분). '새 underrun 0' 미달 불합격 자체는 유지하나 0.22→0.64/분 3배 비교는 근거 약함; 재시작 뒤 10분 이상 조용한 구간에서 같은 길이로 재시험 필요.</td></tr>
+  <tr><td>IMU 가공 노드 실시간 스레드가 큰 코어 4~7 침입</td><td><span class="pill ok">I1·I3 머지 완료 · I2 1차 실기 합격</span> 10분 관찰 미완</td><td>edie_common #86(I3)·edie_vision #38(I1)은 develop·main 머지 완료(PR #87 8bf1d10, #39 88115d7). I2(icm20948 코어 0~1 핀, <code>1cbe216</code>)는 .210 실기 1차 합격: <code>icm20948_read_node</code> FIFO 메인 1/14만 0-1(나머지 13개 0-7), <code>edie_imu_node</code> FIFO 스레드도 0-1, <code>[IMU-READ]</code> 379.5 Hz·fails 0, VINS 5분 02초 무오류. 5분 마감으로 10분 관찰 전 보고·실기 종료.</td></tr>
+  <tr><td>잡음 제거(DeepFilter)가 비전 코어 4·5에서 nice −11 선점</td><td><span class="pill wa">P2 불합격·원복</span> PC 받아쓰기 비교: 보통 모델·문턱 모두 악화 → 보류</td><td>P2(DF 코어 4 하나 + vision 5~7)를 14:44:16~14:49:59 시험. DF underrun이 0.22/분→0.64/분(3건)으로 늘어 문턱 미달 → 원복. PC WhisperTurbo 받아쓰기 비교에서 ll_th-15 15.05% vs 보통_th-15 26.88%·문턱 −14 37.63%·−12 31.18% (raw_check 10.75%, 현재 채점 기준) → 보통 모델·문턱 전환 보류. <b>단 두 측정 창 모두 b34c bringup 재시작(14:40:59) 부하가 섞임</b>: 기준 13:44:16~14:44:16 13건 중 3건(14:41:06/16/25), P2 3건 중 14:44:54·14:45:26이 재시작 4분 안(14:48:40만 떨어짐). 재시작 직후 뺀 깨끗한 기준 약 6건/시간(0.10/분). '새 underrun 0' 미달 불합격 자체는 유지하나 0.22→0.64/분 3배 비교는 근거 약함; 재시작 뒤 10분 이상 조용한 구간에서 같은 길이로 재시험 필요.</td></tr>
   <tr><td>VINS 보호(우선순위·코어) 없음</td><td><span class="pill na">후순위·보류(사용자 결정)</span> 미적용</td><td>V1: launch prefix로 VINS만 nice −5 + <code>LimitNICE=-5</code>. vision 몫 감소를 감시하며 A/B 시험. 사용자 go 대기.</td></tr>
   <tr><td>도크 앵커·전역 ID·배터리 저장 실패(권한 3건)</td><td><span class="pill na">YOCTO OS 담당자에게 전달됨</span> Yocto 반영 대기·미수정</td><td><code>/var/lib/edie/data</code>가 root 755라 edie 계정이 못 씀. 2026-12-23 YOCTO OS 담당자에게 전달됨(사용자 확인). 요청: root:edie 2775, reid·battery 2770, station_anchor.yaml 쓰기 가능.</td></tr>
+  <tr><td>bringup 재시작 뒤 충전대에서 자동 언독</td><td><span class="pill wa">원인 확인 · 코드 미변경</span> SW1-2456 도킹 소관</td><td>16:45:35 I2 시험용 bringup 재시작 중 충전 접점이 1초 만에 떨어지자 도킹이 "밀려 빠짐"으로 판단해 16:50:14 자동 언독. 충전 유지 규칙 SW1-2456 소관. 로봇은 16:51:39부터 충전소 앞 약 0.4 m 정지·mind <code>waiting_help</code>.</td></tr>
 </table>
 
 <div class="card fixed">
@@ -56,21 +57,22 @@ footer{color:var(--ink-muted);font-size:12px;border-top:1px solid var(--rule-str
 
 <div class="card fixed">
   <h3>2. IMU 가공 노드 실시간(FIFO) 스레드가 큰 코어에 침입</h3>
-  <p><span class="pill ok">고침 완료·.210 빠른 시험 통과</span></p>
+  <p><span class="pill ok">I1·I3 머지 완료</span><span class="pill ok">I2 .210 실기 1차 합격</span><span class="pill wa">10분 관찰 미완·실기 종료</span></p>
   <div class="q"><span>문제</span><code>edie_imu_node</code> 스레드 15개가 전부 SCHED_FIFO 80이었고, 코어 0~1에 묶인 건 메인 1개뿐. 나머지 14개가 코어 0~7에 자유롭게 돌며 실제 코어 4~7에서 실행돼 vision·잡음 제거와 겹쳤습니다.</div>
   <div class="q"><span>우리 수정 답변</span>두 저장소에서 원인을 고쳤습니다.</div>
   <ul>
     <li><b>edie_common <code>357edf2</code></b> — 메인 FIFO 80 설정을 <code>rclcpp::init</code>·노드 생성 <b>뒤</b>, spin 직전으로 옮겨 DDS·실행기 스레드가 FIFO를 물려받지 않게 함. <code>worker_thread_</code> FIFO는 유지. 순서 회귀 시험 추가, edie_imu 시험 11개 통과.</li>
     <li><b>edie_vision <code>6a61606</code></b> — <code>run_vision_isolated.sh:47</code>의 <code>taskset -cp</code>를 <code>taskset -a -cp</code>로 바꿔 IMU 프로세스의 기존 스레드 전체를 코어 0~1로 고정. 스레드 정책 시험 13개·동작 시험 139개 통과.</li>
     <li><b>.210 빠른 시험(13:51:50, 사용자 go)</b> — FIFO 80 스레드 <b>15개 → 2개</b>(메인·worker), 15개 스레드 전부 <code>Cpus_allowed 0-1</code>, <code>[IMU-READ]</code> 60초 22,759개(379 Hz)·fails 0·fifo_dropped 0, RT throttling 없음. PR edie_common#86(f99fb77)·edie_vision#38(a2a310f)은 develop 머지, main PR #87(8bf1d10)·#39(88115d7)까지 머지 완료.</li>
+    <li><b>I2 .210 실기 1차 합격(16:45~16:54, 실기 종료)</b> — imu-ros2-wrapper <code>1cbe216</code>(md5 7cf2ac8b…, 백업 <code>/var/lib/edie/backup/icm_affinity_20261223/</code>)로 교체. <code>icm20948_read_node</code> FIFO 80 메인 <b>1/14만 코어 0~1</b>(나머지 13개 0~7), <code>edie_imu_node</code> FIFO 스레드도 0~1. 16:50~16:54 이동 중 <code>[IMU-READ]</code> 약 379.5 Hz·fails 0·retry 0·fifo_dropped 0, VINS 5분 02초 생존 오류·재시작 0, RT throttling 없음. 5분 마감으로 10분 관찰 전에 보고된 상태.</li>
   </ul>
-  <p><b>남은 것:</b> develop·main 모두 머지됐고 Yocto 이미지 반영 대기. 시험용 패치는 <code>/var/lib/edie/backup/imu_fifo_20261223/*.before</code>에 백업돼 있고 다음 앱 업데이트 때 덮어써집니다. 참고로 <code>icm20948_read_node</code> 메인 FIFO 스레드는 여전히 코어 0~7(핀 없음)이라 I2(코어 0~1 핀)가 남은 항목.</p>
+  <p><b>남은 것:</b> I1·I3는 develop·main 머지 완료. I2는 1차 합격·10분 관찰 미완이고 Yocto 이미지 영구 반영 전. .210 남긴 시험용 교체 3개(lift_detector_node 828e52f1, edie_imu_node 6613c02f, icm20948_read_node 7cf2ac8b)는 각각 <code>/var/lib/edie/backup/yg_gate_20261223/</code>, <code>/var/lib/edie/backup/imu_fifo_20261223/</code>, <code>/var/lib/edie/backup/icm_affinity_20261223/</code>에 원본 백업이 있고 다음 앱 업데이트 때 덮어써집니다.</p>
   <p class="small">근거: ·68eb 완료 보고(12-23), 최적화 세션 critic 1차 APPROVE with edits.</p>
 </div>
 
 <div class="card wait">
-  <h3>3. 잡음 제거(DeepFilter)와 vision 큰 코어 4·5 겹침 — P2 시험 불합격</h3>
-  <p><span class="pill wa">P2 시험 불합격 · 원복 완료(14:49:59)</span></p>
+  <h3>3. 잡음 제거(DeepFilter)와 vision 큰 코어 4·5 겹침 — P2 시험 불합격, PC 받아쓰기 비교 악화</h3>
+  <p><span class="pill wa">P2 시험 불합격 · 원복 완료(14:49:59)</span><span class="pill na">보통 모델·문턱 전환 보류</span></p>
   <div class="q"><span>문제</span>PipeWire 잡음 제거 프로세스 전체가 코어 4·5에 고정(nice −11). CPU 0.47~0.53코어를 쓰는 일반 계산 스레드가 vision(nice 0)과 같이 깨어나면 CPU 몫을 약 11배 가져갑니다.</div>
   <div class="q"><span>우리 수정 답변</span>P2(DF는 코어 4 하나, vision은 5~7)를 14:44:16에 적용하고 68eb가 시험·복원했습니다.</div>
   <ul>
@@ -78,8 +80,13 @@ footer{color:var(--ink-muted);font-size:12px;border-top:1px solid var(--rule-str
     <li><b>참고 측정(20초, 60초 환산)</b>: 코어 busy 82~86%, DF 0.53 core, vision 1.09 core, VINS 0.94 core, VINS 재시작 0·영상 간격 약 0.10 s.</li>
     <li><b>14:49:59 원복 완료</b>: DF 5스레드 4-5, vision 44스레드 4-7·758430 4-5·758435 6-7. 원복 뒤 3분: underrun 0·panic 0·edie_speaker ERR 0·VINS 재시작 0·간격 0.100 s. 로봇 파일 변경은 없음(taskset만).</li>
   </ul>
-  <p><b>다음:</b> 코어 배치로 풀지 않고 DeepFilter 경량화·빌드·DSP 조사로 넘깁니다. 실험 전담 Claude 세션을 열어 주시면 조사한 방향과 측정 항목만 정리해 넘기겠습니다.</p>
-  <p class="small">근거: 68eb 최종 보고(msg_e511ed1b428d, 12-23 14:53), 최적화 세션 기준선·계획 문서.</p>
+  <p><b>PC 받아쓰기 비교(WhisperTurbo, 현재 채점 기준)</b></p>
+  <ul>
+    <li>raw_check CER <b>10.75%</b>·7/10; ll_th-15 <b>15.05%</b>·5/10; std_th-15 <b>26.88%</b>·4/10; std_th-14 <b>37.63%</b>·4/10; std_th-12 <b>31.18%</b>·2/10. 처리시간 ll 15.90s vs std 4.77/2.62/2.18s. 보통 모델·문턱 모두 CER 악화로 '나빠진 조합은 로봇에 안 올림' 미통과 → 전환 보류.</li>
+    <li><b>기준선 주의</b>: 기존 <code>result_whisper_turbo.json</code> raw 기준선은 CER 2.15%·8/10인데 raw_check는 10.75%·7/10 — <code>score.py</code> 수정 시각(10-05 14:51)이 결과 JSON(13:12)보다 늦어 옛 버전 차이 가능. 모델 경로 차이는 아님 확인. SenseVoice는 로컬 패키지·모델이 없어 미실행. 결과 <code>robot210_deepfilter_opt_20261223/work/measure/asr_compare/RESULTS.md</code>.</li>
+  </ul>
+  <p><b>다음:</b> PC 비교 결과로 보통 모델 전환·문턱 변경은 보류. SenseVoice 교차 확인 또는 다른 녹음으로 문장을 늘려 재확인할지 결정 대기.</p>
+  <p class="small">근거: 68eb 최종 보고(msg_e511ed1b428d, 12-23 14:53), 최적화 세션 기준선·계획·PC 비교 문서.</p>
 </div>
 
 <div class="card wait">
@@ -103,6 +110,16 @@ footer{color:var(--ink-muted);font-size:12px;border-top:1px solid var(--rule-str
   <div class="q"><span>전달 상태</span><b>YOCTO OS 담당자에게 전달됨(2026-12-23, 사용자 확인)</b> — Yocto 이미지 반영 대기, 아직 미수정. <code>/usr/sbin/edie-storage</code> APP_STATE_FILES·APP_STATE_TREES 추가 / 서비스 drop-in <code>zz-edie-runtime-account.conf</code> 계정 맞춤 방안(·04b0 자료)도 함께 참고.</div>
 </div>
 
+<div class="card wait">
+  <h3>6. bringup 재시작 뒤 자동 언독 — 충전 접점 순간 끊김을 '밀려 빠짐'으로 판단</h3>
+  <p><span class="pill wa">원인 확인 · 코드 미변경</span><span class="pill na">SW1-2456 도킹 소관 · 유예 규칙 결정 대기</span></p>
+  <div class="q"><span>문제</span>16:45:35 I2 실기 시험으로 <code>edie_bringup</code>을 재시작하자, 16:49:03 붙어 있던 충전 접점이 16:49:47.36에 떨어졌고 도킹 컨트롤러가 이를 "충전소에서 밀려났다"로 판단해 16:50:14 자동 언독을 켰습니다. 로봇은 뒤로 약 0.40 m 물러나 제자리 회전 뒤 16:50:22 언독 완료.</div>
+  <div class="q"><span>타임라인</span>16:49:47·16:49:55·16:50:03 충전 유지 사이클 3번 모두 실패(seat_timeout after stall; 전진 0.003/0.000/−0.002 m) → mind "다시 붙기 실패 3/3 — 3 s 뒤 나감" → 16:50:14 undock ENABLED → 16:50:18~20 후진·회전 → 16:50:20 UNDOCK_DONE.</div>
+  <p><b>현재 상태(16:58 이후)</b>: 충전소 앞 약 0.4 m 바닥에 정지, 자동 모드, mind <code>waiting_help</code>. 언독 뒤 이동 시도는 16:50:50·16:51:09·16:51:31 앞 장애물 판정에 막혀 제자리, 16:51:39부터 새 행동 없음. VINS 재시작 0, 비전 SHM 64 MiB 유지. YOCTO OS··4698 실기 작업 종료, 로봇에서 돌던 감시 스크립트 없음. 충전이 필요하면 손으로 충전소에 올려놓으면 충전 상태로 돌아갑니다.</p>
+  <p><b>뿌리·후속</b>: 충전 유지→언독 경로의 주인은 도킹 <b>SW1-2456</b>(12-22)<code>edie_mind/include/edie_mind/charge_tracker.hpp</code> <code>k_maintain_max_tries=3</code>(커밋 34d4142·9e1f18d)·<code>edie_localization fe97072</code>입니다. bringup 재시작 직후 몇십 초 접점 끊김은 언독 근거에서 빼는 유예 규칙을 도킹 쪽과 합의할 후보로 남겼습니다. I2 실기 실패나 SHM 고침과는 별개입니다.</p>
+  <p class="small">근거: ·4698 journal 확인(16:58·정정), ·68eb 확인, YOCTO OS 크로스 컴파일 세션 실기 종료 보고.</p>
+</div>
+
 <div class="card">
   <h3>이번에 고치지 않은 문제·후보</h3>
   <ul>
@@ -115,7 +132,7 @@ footer{color:var(--ink-muted);font-size:12px;border-top:1px solid var(--rule-str
 </div>
 
 <footer>
-  출처: ·4698(VINS 재시작·SHM 실기), ·68eb(VINS 안쪽·IMU FIFO 수정), ·04b0(자원·권한 3건), YOCTO OS 최적화 세션(우선순위 정리·문서).<br>
+  출처: ·4698(VINS 재시작·SHM 실기·자동 언독 분석), ·68eb(VINS 안쪽·IMU FIFO 수정), ·04b0(자원·권한 3건), YOCTO OS 크로스 컴파일 세션(I2 실기), YOCTO OS 최적화 세션(우선순위 정리·문서).<br>
   이 페이지는 문제점과 수정 답변만 빠르게 보기 위한 요약입니다. 전체 수치·그래프·원자료는 <a href="index.html">전체 보고서</a>에 있습니다.<br>
   ⚠️ 로봇 .210의 시험용 패치와 계획은 영구 이미지 반영 전입니다. 공개 링크 공유용으로 검색 노출을 막는 <code>noindex</code>를 넣었습니다.
 </footer>
