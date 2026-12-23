@@ -62,9 +62,9 @@ footer{color:var(--ink-muted);font-size:12px;border-top:1px solid var(--rule-str
   <ul>
     <li><b>edie_common <code>357edf2</code></b> — 메인 FIFO 80 설정을 <code>rclcpp::init</code>·노드 생성 <b>뒤</b>, spin 직전으로 옮겨 DDS·실행기 스레드가 FIFO를 물려받지 않게 함. <code>worker_thread_</code> FIFO는 유지. 순서 회귀 시험 추가, edie_imu 시험 11개 통과.</li>
     <li><b>edie_vision <code>6a61606</code></b> — <code>run_vision_isolated.sh:47</code>의 <code>taskset -cp</code>를 <code>taskset -a -cp</code>로 바꿔 IMU 프로세스의 기존 스레드 전체를 코어 0~1로 고정. 스레드 정책 시험 13개·동작 시험 139개 통과.</li>
-    <li><b>.210 빠른 시험(13:51:50, 사용자 go)</b> — FIFO 80 스레드 <b>15개 → 2개</b>(메인·worker), 15개 스레드 전부 <code>Cpus_allowed 0-1</code>, <code>[IMU-READ]</code> 60초 22,759개(379 Hz)·fails 0·fifo_dropped 0, RT throttling 없음. PR edie_common#86(f99fb77)·edie_vision#38(a2a310f)은 develop 머지, main PR #87/#39 리뷰 대기.</li>
+    <li><b>.210 빠른 시험(13:51:50, 사용자 go)</b> — FIFO 80 스레드 <b>15개 → 2개</b>(메인·worker), 15개 스레드 전부 <code>Cpus_allowed 0-1</code>, <code>[IMU-READ]</code> 60초 22,759개(379 Hz)·fails 0·fifo_dropped 0, RT throttling 없음. PR edie_common#86(f99fb77)·edie_vision#38(a2a310f)은 develop 머지, main PR #87(8bf1d10)·#39(88115d7)까지 머지 완료.</li>
   </ul>
-  <p><b>남은 것:</b> develop·main 모두 머지됐고 Yocto 이미지 반영 대기. 시험용 패치는 <code>/var/lib/edie/backup/imu_fifo_20261223/*.before</code>에 백업돼 있고 다음 앱 업데이트 때 덮어써집니다. 참고로 <code>icm20948_read_node</code> 메인 FIFO 스레드는 여전히 코어 0~7(핀 없음), 필요 시 I2 후보.</p>
+  <p><b>남은 것:</b> develop·main 모두 머지됐고 Yocto 이미지 반영 대기. 시험용 패치는 <code>/var/lib/edie/backup/imu_fifo_20261223/*.before</code>에 백업돼 있고 다음 앱 업데이트 때 덮어써집니다. 참고로 <code>icm20948_read_node</code> 메인 FIFO 스레드는 여전히 코어 0~7(핀 없음)이라 I2(코어 0~1 핀)가 남은 항목.</p>
   <p class="small">근거: ·68eb 완료 보고(12-23), 최적화 세션 critic 1차 APPROVE with edits.</p>
 </div>
 
