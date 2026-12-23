@@ -29,7 +29,7 @@ footer{color:var(--ink-muted);font-size:12px;border-top:1px solid var(--rule-str
 <header>
   <h1>문제점 한눈에 + 우리 수정 답변</h1>
   <div class="sub">.210 베타 로봇 점검 보고(2026-12-23 11:45 기준)의 문제만 골라, 우리가 무엇을 고쳤고 무엇이 남았는지 짝지어 정리했습니다.</div>
-  <div class="meta">업데이트: 2026-12-23 14:30 KST · <a href="index.html">전체 보고서로 돌아가기</a> · 로봇은 읽기·시험만 했고 영구 이미지 반영은 사용자 결정 전입니다.</div>
+  <div class="meta">업데이트: 2026-12-23 14:45 KST · <a href="index.html">전체 보고서로 돌아가기</a> · 로봇은 읽기·시험만 했고 영구 이미지 반영은 사용자 결정 전입니다.</div>
 </header>
 
 <table>
@@ -38,7 +38,7 @@ footer{color:var(--ink-muted);font-size:12px;border-top:1px solid var(--rule-str
   <tr><td>IMU 가공 노드 실시간 스레드가 큰 코어 4~7 침입</td><td><span class="pill ok">코드 고침·.210 빠른 시험 통과</span></td><td>edie_common 357edf2(FIFO를 init·노드 생성 뒤로) + edie_vision 6a61606(<code>taskset -a</code>). FIFO 15→2개, 15스레드 모두 코어 0~1, 379 Hz·빠짐 0. develop 머지(#86 f99fb77, #38 a2a310f), main PR #87/#39 리뷰 대기.</td></tr>
   <tr><td>잡음 제거(DeepFilter)가 비전 코어 4·5에서 nice −11 선점</td><td><span class="pill wa">원인 확인·시험 대기</span> 미적용</td><td>P2(DF는 코어 4 하나, vision은 5~7)를 먼저 10분 시험 제안. P1(작은 코어 2,3)은 DF RTF 0.90 이력 때문에 위험. 사용자 go 대기.</td></tr>
   <tr><td>VINS 보호(우선순위·코어) 없음</td><td><span class="pill na">후순위·시험 대기</span> 미적용</td><td>V1: launch prefix로 VINS만 nice −5 + <code>LimitNICE=-5</code>. vision 몫 감소를 감시하며 A/B 시험. 사용자 go 대기.</td></tr>
-  <tr><td>도크 앵커·전역 ID·배터리 저장 실패(권한 3건)</td><td><span class="pill na">원인 확인·미수정</span></td><td><code>/var/lib/edie/data</code>가 root 755라 edie 계정이 못 씀. 서비스 drop-in <code>User=edie</code> 후보, Yocto 이미지 몫.</td></tr>
+  <tr><td>도크 앵커·전역 ID·배터리 저장 실패(권한 3건)</td><td><span class="pill na">YOCTO OS 담당자에게 전달됨</span> Yocto 반영 대기·미수정</td><td><code>/var/lib/edie/data</code>가 root 755라 edie 계정이 못 씀. 2026-12-23 YOCTO OS 담당자에게 전달됨(사용자 확인). 요청: root:edie 2775, reid·battery 2770, station_anchor.yaml 쓰기 가능.</td></tr>
 </table>
 
 <div class="card fixed">
@@ -96,9 +96,10 @@ footer{color:var(--ink-muted);font-size:12px;border-top:1px solid var(--rule-str
 
 <div class="card open">
   <h3>5. 도크 앵커·전역 ID·배터리 저장 실패 — 자료 폴더 권한 3건</h3>
-  <p><span class="pill na">원인 확인 · 미수정</span></p>
+  <p><span class="pill wa">YOCTO OS 담당자에게 전달됨 · Yocto 반영 대기(미수정)</span></p>
   <div class="q"><span>문제</span><code>/var/lib/edie/data</code> 맨 위가 root:root 755라 앱 계정 edie가 <code>reid/</code>(global_id_next)·<code>battery/</code>(battery_state.yaml)·<code>station_anchor.yaml</code> 저장에 실패(ERROR 3건). 재부팅마다 도크 위치 기억을 잃을 수 있습니다.</div>
-  <div class="q"><span>앞으로</span><code>/usr/sbin/edie-storage</code>의 APP_STATE_FILES·APP_STATE_TREES에 추가하고 서비스 drop-in <code>zz-edie-runtime-account.conf</code>로 관할 계정을 맞추는 안(·04b0 자료). Yocto 이미지 반영 필요, 사용자 결정 대기.</div>
+  <div class="q"><span>앞으로</span><code>/var/lib/edie/data</code>를 <b>root:edie 2775</b>(setgid+그룹 쓰기)로, <code>reid/</code>·<code>battery/</code>를 <b>root:edie 2770</b>으로 미리 만들고, <code>station_anchor.yaml</code>은 edie가 쓸 수 있게 하는 요청(이미지 반영 뒤 <code>ls -ld</code> 확인·재시작 후 ERROR 0 기대).</div>
+  <div class="q"><span>전달 상태</span><b>YOCTO OS 담당자에게 전달됨(2026-12-23, 사용자 확인)</b> — Yocto 이미지 반영 대기, 아직 미수정. <code>/usr/sbin/edie-storage</code> APP_STATE_FILES·APP_STATE_TREES 추가 / 서비스 drop-in <code>zz-edie-runtime-account.conf</code> 계정 맞춤 방안(·04b0 자료)도 함께 참고.</div>
 </div>
 
 <div class="card">
