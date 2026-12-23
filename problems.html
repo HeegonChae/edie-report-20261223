@@ -29,12 +29,12 @@ footer{color:var(--ink-muted);font-size:12px;border-top:1px solid var(--rule-str
 <header>
   <h1>문제점 한눈에 + 우리 수정 답변</h1>
   <div class="sub">.210 베타 로봇 점검 보고(2026-12-23 11:45 기준)의 문제만 골라, 우리가 무엇을 고쳤고 무엇이 남았는지 짝지어 정리했습니다.</div>
-  <div class="meta">업데이트: 2026-12-23 17:10 KST · <a href="index.html">전체 보고서로 돌아가기</a> · 로봇은 읽기·시험만 했고 영구 이미지 반영은 사용자 결정 전입니다.</div>
+  <div class="meta">업데이트: 2026-12-23 18:00 KST · <a href="index.html">전체 보고서로 돌아가기</a> · 로봇은 읽기·시험만 했고 영구 이미지 반영은 사용자 결정 전입니다.</div>
 </header>
 
 <table>
   <tr><th>문제</th><th>지금 상태</th><th>우리 수정 답변(한 줄)</th></tr>
-  <tr><td>VINS가 영상 1초 빈틈으로 재시작(26/27번)</td><td><span class="pill ok">임시 고침 실기 확인</span> 영구판 PR #40 OPEN(머지 대기)</td><td>Yocto drop-in이 SHM 없는 loopback 프로필로 덮어 비전 SHM이 0.5 MB가 됨. 비전만 64 MiB 프로필로 바꾸자 빈틈 0.10~0.15 s·재시작 0(30분 재측정 0·최대 0.302 s).</td></tr>
+  <tr><td>VINS가 영상 1초 빈틈으로 재시작(26/27번)</td><td><span class="pill ok">임시 고침 실기 확인</span> PR #40 develop·main 머지 완료(17:30 KST)</td><td>Yocto drop-in이 SHM 없는 loopback 프로필로 덮어 비전 SHM이 0.5 MB가 됨. 비전만 64 MiB 프로필로 바꾸자 빈틈 0.10~0.15 s·재시작 0(30분 재측정 0·최대 0.302 s).</td></tr>
   <tr><td>IMU 가공 노드 실시간 스레드가 큰 코어 4~7 침입</td><td><span class="pill ok">I1·I3 머지 완료 · I2 1차 실기 합격</span> 10분 관찰 미완</td><td>edie_common #86(I3)·edie_vision #38(I1)은 develop·main 머지 완료(PR #87 8bf1d10, #39 88115d7). I2(icm20948 코어 0~1 핀, <code>1cbe216</code>)는 .210 실기 1차 합격: <code>icm20948_read_node</code> FIFO 메인 1/14만 0-1(나머지 13개 0-7), <code>edie_imu_node</code> FIFO 스레드도 0-1, <code>[IMU-READ]</code> 379.5 Hz·fails 0, VINS 5분 02초 무오류. 5분 마감으로 10분 관찰 전 보고·실기 종료.</td></tr>
   <tr><td>잡음 제거(DeepFilter)가 비전 코어 4·5에서 nice −11 선점</td><td><span class="pill wa">P2 불합격·원복</span> PC 받아쓰기 비교: 보통 모델·문턱 모두 악화 → 보류</td><td>P2(DF 코어 4 하나 + vision 5~7)를 14:44:16~14:49:59 시험. DF underrun이 0.22/분→0.64/분(3건)으로 늘어 문턱 미달 → 원복. PC WhisperTurbo 받아쓰기 비교에서 ll_th-15 15.05% vs 보통_th-15 26.88%·문턱 −14 37.63%·−12 31.18% (raw_check 10.75%, 현재 채점 기준) → 보통 모델·문턱 전환 보류. <b>단 두 측정 창 모두 b34c bringup 재시작(14:40:59) 부하가 섞임</b>: 기준 13:44:16~14:44:16 13건 중 3건(14:41:06/16/25), P2 3건 중 14:44:54·14:45:26이 재시작 4분 안(14:48:40만 떨어짐). 재시작 직후 뺀 깨끗한 기준 약 6건/시간(0.10/분). '새 underrun 0' 미달 불합격 자체는 유지하나 0.22→0.64/분 3배 비교는 근거 약함; 재시작 뒤 10분 이상 조용한 구간에서 같은 길이로 재시험 필요.</td></tr>
   <tr><td>VINS 보호(우선순위·코어) 없음</td><td><span class="pill na">후순위·보류(사용자 결정)</span> 미적용</td><td>V1: launch prefix로 VINS만 nice −5 + <code>LimitNICE=-5</code>. vision 몫 감소를 감시하며 A/B 시험. 사용자 go 대기.</td></tr>
@@ -44,14 +44,14 @@ footer{color:var(--ink-muted);font-size:12px;border-top:1px solid var(--rule-str
 
 <div class="card fixed">
   <h3>1. VINS 재시작 — 영상 1초 빈틈 · 깊이 메시지 유실</h3>
-  <p><span class="pill ok">임시 고침 실기 확인</span><span class="pill wa">영구 반영 방식 결정 전</span></p>
+  <p><span class="pill ok">임시 고침 실기 확인</span><span class="pill ok">PR #40 develop·main 머지</span><span class="pill wa">다음 이미지에서 확인</span></p>
   <div class="q"><span>문제</span>VINS가 영상 빈틈 1초 초과로 26/27번 재시작. 비전은 858장/분을 계속 냈고, 깊이(1.2 MB, 32FC1)가 받는 쪽마다 58~73 % 사라졌습니다.</div>
   <div class="q"><span>우리 수정 답변</span>Yocto 서비스 drop-in이 DDS 프로필을 덮어쓰고 있었습니다.</div>
   <ul>
     <li><code>edie_bringup.service.d/50-edieos.conf</code>·<code>edie_brain.service.d/50-edieos.conf</code>의 <code>BindReadOnlyPaths=/etc/edie/fastdds-loopback.xml:/opt/edie/current/share/edie_vision/fastdds_shm.xml</code>가 SHM이 없는 loopback 프로필을 <code>fastdds_shm.xml</code> 자리에 덮어써, 비전 SHM 칸이 기본 0.5 MB로 줄었습니다.</li>
     <li>·4698이 .210에서 <b>비전만 별도 64 MiB SHM 프로필</b>(<code>fastdds_vision_loopback_shm.xml</code>, <code>run_vision_isolated.sh</code>에 적용)로 14:06에 재시작한 결과: VINS 1분 최대 영상 빈틈 <b>0.72~1.68 s → 0.10~0.15 s</b>, VINS 재시작 <b>0</b>. 14:06:25~14:37:33(31분) 재측정에서도 VINS 재시작 <b>0</b>·HF-GATE 1 s 끊김 0, 1분 최대 간격 30개 창 최소 0.102·중앙 0.114·최대 <b>0.302 s</b>(상한 1.0 s), 우연일 확률 약 4.5 %·메모리 used 4,200/available 3,734 MB(비전만 +약 64 MB).</li>
   </ul>
-  <p><b>최신:</b> 2단계 영구판은 <b>edie_vision PR #40</b>(<code>fix/vision-dds-shm-loopback</code>, <code>eba17ac</code>·<code>f8a9a12</code>, 16:13 기준 OPEN→develop 머지 대기). <b>OS 쪽 고칠 것 없음·빌드 추가 설정 없음</b>(colcon merged install). 유지 조건 3개: ① <code>50-edieos.conf</code> BindReadOnlyPaths는 <code>fastdds_shm.xml</code> 자리만 ② <code>fastdds-loopback.xml</code>에 작은 SHM 넣지 않음(UDP 127.0.0.1만, md5 9a8fb343) ③ <code>ros_env</code> <code>ROS_LOCALHOST_ONLY=1</code>. <code>check_vision_shm.sh</code>는 YOCTO OS 크로스 컴파일 세션에 인계, .210은 16:07 손 적용본으로 합격. PR #40 머지 뒤 새 이미지·양산 로봇마다 재확인 예정. 14:37 30분+추가 26분(합 39분) VINS 재시작 0·최대 빈틈 0.302 s. 깊이 16UC1(B2)은 접음(폐기).</p>
+  <p><b>최신:</b> 2단계 영구판 <b>edie_vision PR #40</b>(<code>fix/vision-dds-shm-loopback</code>, <code>eba17ac</code>·<code>f8a9a12</code>)은 <b>develop(merge <code>6a9db55</code>, 17:30 KST)·main(PR #41 merge <code>3cb54a1</code>)까지 머지 완료</b>. YOCTO OS 크로스 컴파일 세션이 <code>vision_dds_profile_test</code> 79/79 통과·설치 경로·Ubuntu 기존 동작 보존을 확인해 승인했습니다. <b>OS 쪽 고칠 것 없음·빌드 추가 설정 없음</b>(colcon merged install). 유지 조건 3개: ① <code>50-edieos.conf</code> BindReadOnlyPaths는 <code>fastdds_shm.xml</code> 자리만 ② <code>fastdds-loopback.xml</code>에 작은 SHM 넣지 않음(UDP 127.0.0.1만, md5 9a8fb343) ③ <code>ros_env</code> <code>ROS_LOCALHOST_ONLY=1</code>. <code>check_vision_shm.sh</code>는 YOCTO OS 크로스 컴파일 세션에 인계, .210은 16:07 손 적용본으로 합격. 다음 이미지에서 실제 비전 프로세스 DDS 프로필·SHM 크기·VINS 재시작 여부를 확인할 예정. 14:37 30분+추가 26분(합 39분) VINS 재시작 0·최대 빈틈 0.302 s. 깊이 16UC1(B2)은 접음(폐기).</p>
   <p class="small">근거: ·4698 13:50·14:06 확인, ·68eb 알림. 기록 <code>robot210_vins_restart_20261223/HANDOFF_68eb_to_4698.md §9~§11</code>.</p>
 </div>
 
