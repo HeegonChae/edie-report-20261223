@@ -1,0 +1,313 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="robots" content="noindex"><title>.210 베타 점검 보고</title><style>
+:root{--paper:#F4F6F8;--surface:#FFFFFF;--ink:#18212C;--ink-2:#3A4553;--ink-muted:#677281;--rule:#DCE1E7;--rule-strong:#AEB6C0;
+--accent:#1F4E8C;--c-dock:#2D5FB8;--c-gap:#C27A0E;--c-fail:#B4383C;--good:#2F7A4C;--good-bg:#E8F3EC;--warn-bg:#FBF1E1;--bad-bg:#F8E7E7;--rest:#E9EEF5;
+--display:"NanumSquare","NanumBarunGothic",sans-serif;--body:"NanumBarunGothic","NanumGothic","Malgun Gothic",sans-serif;--mono:"NanumGothicCoding",monospace}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55}
+.page{width:1240px;margin:0 auto;padding:36px 40px 30px}
+header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid var(--ink);padding-bottom:14px;margin-bottom:18px}
+h1{font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:-.5px;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--ink-2);font-size:15px}
+.meta{text-align:right;color:var(--ink-muted);font-size:13px;line-height:1.5}
+.meta b{color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.kpi{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:12px 14px}
+.kpi .v{font-family:var(--display);font-weight:800;font-size:26px;font-variant-numeric:tabular-nums}
+.kpi .k{font-size:13px;color:var(--ink-2)}
+.kpi .n{font-size:12px;color:var(--ink-muted)}
+.summary{background:var(--surface);border:1px solid var(--rule);border-left:5px solid var(--accent);border-radius:8px;padding:12px 18px;margin-bottom:18px}
+.summary h2{margin:0 0 6px}
+.summary ol{margin:0;padding-left:20px}.summary li{margin:3px 0}
+h2{font-family:var(--display);font-weight:800;font-size:19px;margin:0 0 8px;letter-spacing:-.2px}
+h2 .no{color:var(--accent);margin-right:6px}
+section{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:16px 20px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid2>section{margin-bottom:0}
+.row{margin-bottom:14px}
+p{margin:4px 0 6px}
+small,.note{color:var(--ink-muted);font-size:12.5px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}
+th{font-size:12.5px;color:var(--ink-muted);font-weight:700;letter-spacing:.3px}
+td.num,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+td:first-child,th:first-child{white-space:nowrap}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.ok{background:var(--good-bg);color:var(--good)}.wa{background:var(--warn-bg);color:#8A5300}.ba{background:var(--bad-bg);color:var(--c-fail)}.na{background:#EEF1F4;color:var(--ink-2)}
+svg text{font-family:var(--body);fill:var(--ink-2)}
+svg .lab{font-size:12.5px}svg .tick{font-size:12px;fill:var(--ink-muted)}svg .num{font-family:var(--mono);font-size:12.5px;fill:var(--ink)}
+svg .c{text-anchor:middle}svg .r{text-anchor:end}svg .warn{fill:#8A5300;font-weight:700}
+.flow{display:grid;grid-template-columns:1fr 24px 1fr 24px 1.25fr 24px 1fr;align-items:stretch;margin:6px 0 10px}
+.flow .box{border:1px solid var(--rule);border-radius:8px;padding:10px 12px;background:#FAFBFC}
+.flow .box b{display:block;font-family:var(--display);font-size:15px;margin-bottom:2px}
+.flow .box.sus{border:2px dashed var(--c-gap);background:var(--warn-bg)}
+.flow .box.bad{border-color:var(--c-fail);background:var(--bad-bg)}
+.flow .ar{display:flex;align-items:center;justify-content:center;color:var(--ink-muted);font-size:18px}
+ul.tight{margin:4px 0;padding-left:18px}ul.tight li{margin:2px 0}
+code{font-family:var(--mono);font-size:12.5px;background:#EEF1F4;border-radius:4px;padding:0 4px}
+footer{color:var(--ink-muted);font-size:12px;border-top:1px solid var(--rule-strong);padding-top:10px;margin-top:6px;line-height:1.6}
+</style></head><body>
+<div class="page">
+<header>
+  <div>
+    <h1>.210 베타 로봇 점검 보고</h1>
+    <div class="sub">VINS 재시작 · 도킹 마커 · 실행 우선순위 · 소리 잡음 제거(NPU) — 그리고 4호기 카메라 고장 표시</div>
+  </div>
+  <div class="meta"><b>2026-12-23 11:45 기준</b> · 작성 ·4698<br>로봇 기록 읽기만 함(아무것도 바꾸지 않음)<br>같이 본 세션: ·68eb(VINS 안쪽) · ·04b0(11시 전 자원 자료)</div>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><div class="k">VINS 재초기화(03:19~11:13)</div><div class="v">27번</div><div class="n">영상 빈틈 26 · 고장 감지 1</div></div>
+  <div class="kpi"><div class="k">비전 영상 발행</div><div class="v">14.3장/초</div><div class="n">끊긴 그 1분에도 858장/분(·68eb)</div></div>
+  <div class="kpi"><div class="k">IMU 읽기</div><div class="v">379장/초</div><div class="n">7.9시간 매분 같음 · 빠짐 0</div></div>
+  <div class="kpi"><div class="k">Rockchip NPU 사용</div><div class="v">0%</div><div class="n">10초 20번 표본 · 잡음 제거는 CPU 0.5코어</div></div>
+</div>
+
+<div class="summary">
+  <h2>한눈에</h2>
+  <ol>
+    <li><b>VINS는 거의 모두 "영상이 1초 넘게 안 와서"</b> 처음부터 다시 시작했습니다(26/27). 22번이 깨어 있던 07:36~10:43에 몰렸고, 쉬는 3시간 동안은 0번입니다.</li>
+    <li><b>카메라·비전은 영상을 계속 냈습니다.</b> 빈틈은 "비전이 보낸 뒤 ~ VINS가 받기 전" 전달 구간에서 생긴 것으로 좁혀졌습니다. 깨어 있던 10:57에 잰 10초 창에서 로봇 CPU는 8코어 중 6.7코어가 바빴고, 비전 스레드는 일한 시간보다 줄 서서 기다린 시간이 더 길었습니다(122%). <span class="pill wa">·68eb critic 전 — 잠정</span></li>
+    <li><b>실행 우선순위</b>: IMU 읽기·비전 자체 설정은 설계대로입니다. 대신 <b>잡음 제거(pipewire)가 비전 전용 큰 코어 4·5에 nice −11(비전보다 앞)로 묶여</b> 있고, VINS에는 지켜 주는 우선순위가 없습니다.</li>
+    <li><b>잡음 제거는 NPU를 못 씁니다</b>(CPU 전용 플러그인). NPU는 놀고 있어서 옮길 수 있다면 큰 코어 0.5~0.9개분이 돌아옵니다. 가능한지 인터넷 조사 중입니다.</li>
+  </ol>
+</div>
+
+<section class="row">
+  <h2><span class="no">1</span>VINS 재시작은 언제 났나</h2>
+  <svg viewBox="0 0 1140 190" width="100%" role="img" aria-label="VINS 재시작 시각표">
+<rect x="156.0" y="18" width="405.4" height="118" fill="var(--rest)"/>
+<rect x="1078.6" y="18" width="31.4" height="118" fill="var(--rest)"/>
+<text x="358.7" y="34" class="lab c">쉬기(충전) 03:42~07:01 — 영상 빈틈 재시작 0번</text>
+<text x="1082.6" y="34" class="lab">쉬기</text>
+<line x1="70.0" y1="136" x2="70.0" y2="142" stroke="var(--rule-strong)"/>
+<text x="70.0" y="158" class="tick c">03시</text>
+<line x1="192.4" y1="136" x2="192.4" y2="142" stroke="var(--rule-strong)"/>
+<text x="192.4" y="158" class="tick c">04시</text>
+<line x1="314.7" y1="136" x2="314.7" y2="142" stroke="var(--rule-strong)"/>
+<text x="314.7" y="158" class="tick c">05시</text>
+<line x1="437.1" y1="136" x2="437.1" y2="142" stroke="var(--rule-strong)"/>
+<text x="437.1" y="158" class="tick c">06시</text>
+<line x1="559.4" y1="136" x2="559.4" y2="142" stroke="var(--rule-strong)"/>
+<text x="559.4" y="158" class="tick c">07시</text>
+<line x1="681.8" y1="136" x2="681.8" y2="142" stroke="var(--rule-strong)"/>
+<text x="681.8" y="158" class="tick c">08시</text>
+<line x1="804.1" y1="136" x2="804.1" y2="142" stroke="var(--rule-strong)"/>
+<text x="804.1" y="158" class="tick c">09시</text>
+<line x1="926.5" y1="136" x2="926.5" y2="142" stroke="var(--rule-strong)"/>
+<text x="926.5" y="158" class="tick c">10시</text>
+<line x1="1048.8" y1="136" x2="1048.8" y2="142" stroke="var(--rule-strong)"/>
+<text x="1048.8" y="158" class="tick c">11시</text>
+<line x1="70" y1="136" x2="1110" y2="136" stroke="var(--rule-strong)"/>
+<text x="8" y="62" class="lab">VINS</text><text x="8" y="76" class="lab">재시작</text>
+<text x="8" y="112" class="lab">도킹</text><text x="8" y="126" class="lab">마커</text>
+<circle cx="135.6" cy="58" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="144.4" cy="58" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="634.2" cy="58" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="638.3" cy="71" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="645.5" cy="58" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="675.9" cy="58" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="726.3" cy="58" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="742.6" cy="58" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="751.9" cy="58" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="755.9" cy="58" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="759.0" cy="71" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="759.8" cy="58" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="766.3" cy="71" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="776.5" cy="58" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="784.8" cy="58" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="791.8" cy="58" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="845.0" cy="58" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="845.8" cy="71" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="926.8" cy="58" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="949.6" cy="58" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="996.3" cy="58" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="996.6" cy="71" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="1012.9" cy="58" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="1014.4" cy="71" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="1069.2" cy="58" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<circle cx="1075.3" cy="58" r="5" fill="var(--c-gap)" stroke="var(--surface)" stroke-width="2"/>
+<path d="M220.1,52 l7,8 l-7,8 l-7,-8 z" fill="var(--c-fail)" stroke="var(--surface)" stroke-width="2"/>
+<text x="230.1" y="74" class="lab">04:13 고장 감지(쉬는 중)</text>
+<line x1="114.9" y1="104" x2="114.9" y2="124" stroke="var(--ink-muted)" stroke-width="2"/>
+<line x1="116.9" y1="104" x2="116.9" y2="124" stroke="var(--ink-muted)" stroke-width="2"/>
+<line x1="151.6" y1="104" x2="151.6" y2="124" stroke="var(--ink-muted)" stroke-width="2"/>
+<line x1="561.5" y1="104" x2="561.5" y2="124" stroke="var(--ink-muted)" stroke-width="2"/>
+<line x1="569.6" y1="104" x2="569.6" y2="124" stroke="var(--ink-muted)" stroke-width="2"/>
+<line x1="1018.2" y1="104" x2="1018.2" y2="124" stroke="var(--ink-muted)" stroke-width="2"/>
+<line x1="1020.3" y1="104" x2="1020.3" y2="124" stroke="var(--ink-muted)" stroke-width="2"/>
+<line x1="1038.6" y1="104" x2="1038.6" y2="124" stroke="var(--ink-muted)" stroke-width="2"/>
+<line x1="1057.0" y1="104" x2="1057.0" y2="124" stroke="var(--ink-muted)" stroke-width="2"/>
+<line x1="1059.0" y1="104" x2="1059.0" y2="124" stroke="var(--ink-muted)" stroke-width="2"/>
+<rect x="146.6" y="108" width="12" height="12" rx="2" fill="var(--c-dock)" stroke="var(--surface)" stroke-width="2"/>
+<rect x="1071.5" y="108" width="12" height="12" rx="2" fill="var(--c-dock)" stroke="var(--surface)" stroke-width="2"/>
+<text x="162.6" y="131" class="lab">03:40 도킹 성공</text>
+<text x="1067.5" y="100" class="lab r">11:14 다시 도킹</text>
+<circle cx="80" cy="172" r="5" fill="var(--c-gap)"/><text x="92" y="176" class="lab">영상 빈틈(1 s↑) 재시작 26번</text>
+<path d="M300,165 l7,7 l-7,7 l-7,-7 z" fill="var(--c-fail)"/><text x="314" y="176" class="lab">고장 감지 1번</text>
+<rect x="430" y="166" width="12" height="12" rx="2" fill="var(--c-dock)"/><text x="448" y="176" class="lab">도킹 성공</text>
+<line x1="540" y1="165" x2="540" y2="178" stroke="var(--ink-muted)" stroke-width="2"/><text x="550" y="176" class="lab">마커를 본 때</text>
+</svg>
+  <p class="note">재시작 문구: 영상 빈틈 = <code>[HF-GATE] 영상 끊김: 공백 1.00 s</code> → <code>image discontinue!</code> → <code>restart the estimator!</code>(23/24번은 바로 앞에 HF-GATE 줄이 있음). 11:10·11:13 두 번은 ·68eb가 VINS 로그에서 셈. 고장 감지 1번 = <code>GAUGE-GUARD 정화 없는 연속 절제 3회</code>(쉼 저속 1 Hz 중, 가속도 치우침 0.645로 오염).</p>
+</section>
+
+<section class="row">
+  <h2><span class="no">2</span>영상은 어디서 사라졌나 — 구간 좁히기</h2>
+  <div class="flow">
+    <div class="box"><b>카메라</b>10초에 143장(14.3장/초) 꾸준. 끊긴 때도 같음. 카메라·USB 오류 0줄.</div>
+    <div class="ar">→</div>
+    <div class="box"><b>비전(깊이 계산)</b>흑백·깊이를 같은 스탬프로 함께 발행. 1분 858장 = 14.3장/초. 깊이 멈춤 경고(<code>DepthStall</code>) 8시간 0줄.</div>
+    <div class="ar">→</div>
+    <div class="box sus"><b>전달(공유 메모리 SHM) — 의심 구간</b>best-effort라 넘치면 오래된 것부터 조용히 버림. 64 MiB ≈ 비전 출력 0.9~2초분. 받는 쪽이 늦게 꺼내면 영상이 사라질 수 있음.</div>
+    <div class="ar">→</div>
+    <div class="box bad"><b>VINS 받기</b>흑백+깊이 짝(3 ms 안)의 스탬프 간격이 1초를 넘으면 재시작. VINS 처리 자체는 빠름(p90 0.109 s).</div>
+  </div>
+  <div class="grid2">
+    <div>
+      <p><b>11시 전 로봇 자원</b>(·04b0 누적 자료, 남의 측정 섞이기 전)</p>
+      <ul class="tight">
+        <li>10:57 10초 창: 8코어 중 <b>6.7코어(83%)</b> 바쁨 · 부팅 뒤 평균 70%(쉬기 3시간 포함)</li>
+        <li>부하(load) 15.8~20.6 · 메모리 4.4/7.9 GB · 스왑 없음 · 56~62 °C</li>
+        <li>비전 스레드: 일한 시간 22533 s, <b>줄 서서 기다린 시간 27563 s(122%)</b></li>
+        <li>VINS 받은 영상 간격(1분 최대): 쉼 0.36~0.84 s → 깬 뒤 <b>0.7~0.98 s</b>, 가끔 1.2~1.8 s(상한 1.0 s)</li>
+      </ul>
+    </div>
+    <div>
+      <p><b>끊긴 순간의 모양</b>(·68eb, 11시 전 24번)</p>
+      <ul class="tight">
+        <li>마지막 영상은 제때(찍힌 뒤 약 0.11 s) 왔고, <b>그 뒤 갑자기 1초 넘게 빔</b> — 늦음이 쌓이다 끊긴 모양이 아님</li>
+        <li>재시작 ±5초에 다른 노드 경고 없음 → 로봇 전체가 멈춘 흔적 없음</li>
+        <li>흑백만 빠지는 길(비전 쪽 frame 빔)은 코드상 없음 → 제외</li>
+      </ul>
+      <p><b>남은 후보</b>: SHM 전달 손실 / VINS 받기(IMU·영상을 한 스레드로 받음). 가르는 시험 = 같은 QoS로 스탬프만 적는 가벼운 구독자를 깨어 있을 때 붙이기 <span class="pill na">사용자 결정</span></p>
+      <p class="note">사용자 지시: 11시 이전은 CPU 부하 등 로봇 자원만 볼 것 · 7시에는 사람 없음.</p>
+    </div>
+  </div>
+</section>
+
+<div class="grid2 row">
+<section>
+  <h2><span class="no">3</span>도킹 마커를 봤나 — 네, 47번</h2>
+  <table>
+    <tr><th>시각</th><th>일</th></tr>
+    <tr><td class="num">03:22~23</td><td>1.7~1.9 m 멀리서 봄 → 들어 옮긴 뒤 놓쳐 해제</td></tr>
+    <tr><td class="num">03:40</td><td>0.56 m에서 봄 → 도크 위치 기억(앵커) → <b>도킹 성공</b> → 07:01까지 쉼</td></tr>
+    <tr><td class="num">07:01</td><td>나오며 0.31 m에서 봄, 기준 0.39 m·21° 고쳐 잡음</td></tr>
+    <tr><td class="num">10:45~11:05</td><td>1.9~2.0 m·0.92 m 거리, 28~63° 비스듬히만 봄 → 기준 밖이라 해제 반복</td></tr>
+    <tr><td class="num">11:14</td><td>다시 도킹(·04b0 확인)</td></tr>
+  </table>
+  <p class="note">앵커 기준: 마커가 <b>0.30~0.90 m 안</b>, 비스듬함 <b>27° 이하</b>. 놓을 때는 마커 정면 0.5~0.7 m, 자동 모드, 도킹 끝까지 마커가 보이게.</p>
+</section>
+<section>
+  <h2><span class="no">4</span>실행 우선순위 — 설계와 실제</h2>
+  <table>
+    <tr><th>대상</th><th>.210 실제</th><th>판정</th></tr>
+    <tr><td>IMU 읽기</td><td>폴링 스레드 1개만 실시간(FIFO 80) · 379장/초 빠짐 0</td><td><span class="pill ok">정상</span></td></tr>
+    <tr><td>IMU 가공</td><td>15스레드 <b>전부</b> FIFO 80 · 코어 0~1 묶임은 1스레드뿐(<code>taskset</code>에 <code>-a</code> 없음)</td><td><span class="pill wa">어긋남</span></td></tr>
+    <tr><td>VINS</td><td>정한 것 없음 — nice 0, 코어 0~7. 3초 중 차례 기다림 1.0 s</td><td><span class="pill wa">보호 없음</span></td></tr>
+    <tr><td>비전</td><td>큰 코어 4~7 · nice 0 · AI 앱 6개 nice 19 · 깊이 6~7</td><td><span class="pill ok">정상</span></td></tr>
+    <tr><td>잡음 제거</td><td>nice −11 · <b>큰 코어 4·5 고정</b>(비전 코어 침범)</td><td><span class="pill wa">겹침</span></td></tr>
+    <tr><td>대화 노드</td><td>nice −19(VINS보다 앞)</td><td><span class="pill na">참고</span></td></tr>
+  </table>
+  <p class="note">"rtprio=0, FIFO 작동 안 함" 시작 경고는 거짓(실제 한도 99, FIFO 잘 걸림).</p>
+</section>
+</div>
+
+<div class="grid2 row">
+<section>
+  <h2><span class="no">5</span>11시 전 프로그램별 평균 CPU</h2>
+  <svg viewBox="0 0 540 274" width="100%" role="img" aria-label="프로그램별 평균 CPU">
+<text x="140" y="23" class="lab r">비전</text>
+<rect x="150" y="11" width="200.0" height="16" rx="4" fill="var(--c-dock)"/>
+<text x="358.0" y="23" class="num">0.80</text>
+<text x="140" y="53" class="lab r">VINS</text>
+<rect x="150" y="41" width="130.0" height="16" rx="4" fill="var(--c-dock)"/>
+<text x="288.0" y="53" class="num">0.52</text>
+<text x="140" y="83" class="lab r">잡음 제거(pipewire)</text>
+<rect x="150" y="71" width="125.0" height="16" rx="4" fill="var(--c-gap)"/>
+<text x="283.0" y="83" class="num">0.50</text>
+<text x="323.0" y="83" class="lab warn">← 비전 코어 4·5 고정</text>
+<text x="140" y="113" class="lab r">mind</text>
+<rect x="150" y="101" width="115.0" height="16" rx="4" fill="var(--c-dock)"/>
+<text x="273.0" y="113" class="num">0.46</text>
+<text x="140" y="143" class="lab r">화면(godot)</text>
+<rect x="150" y="131" width="80.0" height="16" rx="4" fill="var(--c-dock)"/>
+<text x="238.0" y="143" class="num">0.32</text>
+<text x="140" y="173" class="lab r">화면 브리지</text>
+<rect x="150" y="161" width="60.0" height="16" rx="4" fill="var(--c-dock)"/>
+<text x="218.0" y="173" class="num">0.24</text>
+<text x="140" y="203" class="lab r">도킹 마커</text>
+<rect x="150" y="191" width="57.5" height="16" rx="4" fill="var(--c-dock)"/>
+<text x="215.5" y="203" class="num">0.23</text>
+<text x="140" y="233" class="lab r">모터 제어</text>
+<rect x="150" y="221" width="42.5" height="16" rx="4" fill="var(--c-dock)"/>
+<text x="200.5" y="233" class="num">0.17</text>
+<line x1="150.0" y1="6" x2="150.0" y2="250" stroke="var(--rule)" stroke-dasharray="2 3"/>
+<text x="150.0" y="266" class="tick c">0</text>
+<line x1="212.5" y1="6" x2="212.5" y2="250" stroke="var(--rule)" stroke-dasharray="2 3"/>
+<text x="212.5" y="266" class="tick c">0.25</text>
+<line x1="275.0" y1="6" x2="275.0" y2="250" stroke="var(--rule)" stroke-dasharray="2 3"/>
+<text x="275.0" y="266" class="tick c">0.5</text>
+<line x1="337.5" y1="6" x2="337.5" y2="250" stroke="var(--rule)" stroke-dasharray="2 3"/>
+<text x="337.5" y="266" class="tick c">0.75</text>
+<line x1="400.0" y1="6" x2="400.0" y2="250" stroke="var(--rule)" stroke-dasharray="2 3"/>
+<text x="400.0" y="266" class="tick c">1</text>
+<text x="422" y="266" class="tick">코어</text>
+</svg>
+  <p class="note">부팅 뒤 449분(쉬기 3시간 19분 포함) 누적 CPU 시간 ÷ 경과 시간(·04b0, 10:48 top). 코어: 0~3 작은 코어(A55, 성능 414) · 4~7 큰 코어(A76, 1024). 11:2x에 잰 코어별 표본은 11:14:37 쉬기 시작 뒤라 참고만.</p>
+</section>
+<section>
+  <h2><span class="no">6</span>소리 잡음 제거와 NPU</h2>
+  <ul class="tight">
+    <li>플러그인 <code>libdeep_filter_ladspa.so</code>(48 MB): 안에 CPU용 신경망 실행기(tract)와 모델이 들어 있고 <b>NPU 라이브러리 흔적 0</b> → 설정으로 켤 수 있는 NPU 길이 없음.</li>
+    <li>Rockchip NPU 3코어: 10초 내내 <b>0%</b>. NPU 라이브러리는 비전·대화·LLM이 불러 둠. 물체 검출은 따로 붙은 DEEPX 가속기.</li>
+    <li>큰 코어 4·5 고정은 <code>/usr/libexec/edie-audio/pipewire-manager.py:112</code>의 <code>taskset -c 4,5</code> 한 줄.</li>
+  </ul>
+  <table>
+    <tr><th>방법</th><th>품</th><th>효과·위험</th></tr>
+    <tr><td>큰 코어 1개만 주고 비전과 겹치지 않게</td><td>한 줄씩</td><td>겹침만 없앰</td></tr>
+    <tr><td>작은 코어로(1분 시험 먼저)</td><td>한 줄</td><td>약 2.5배 느려 소리 밀릴 위험</td></tr>
+    <tr><td>NPU로 옮기기</td><td>2~4주</td><td>큰 코어 0.5~0.9개분 회수 · <span class="pill wa">첫 수로는 비추천</span></td></tr>
+  </table>
+  <p class="note"><b>인터넷 조사 결과</b>(서브에이전트): RK3588 NPU에서 잡음 제거 신경망을 실시간으로 돌린 공개 사례 없음. 모델의 기억(GRU 상태)을 입출력으로 빼낸 ONNX를 새로 만들어야 하고, 소리→주파수 변환(STFT)·필터링은 CPU에 남음. 논문 기준(노트북 i5에서 1초 소리를 0.04초에 처리)보다 로봇 사용량이 CPU 차이를 감안해도 몇 배 많아 <b>먼저 CPU 측정(모델 시간 vs 신호 처리 시간)</b>, 그다음 가벼운 모델(GTCRN: 연산 약 1/10, 16 kHz) 비교를 권함.</p>
+</section>
+</div>
+
+<div class="grid2 row">
+<section>
+  <h2><span class="no">7</span>덤으로 찾은 것</h2>
+  <ul class="tight">
+    <li><span class="pill ba">고장</span> <b>도크 기억 저장 실패</b>: 앵커 노드(edie 계정)가 <code>/var/lib/edie/data</code>(root 755)에 못 씀 → 재부팅마다 도크 위치를 잊음. Yocto 이미지 몫.</li>
+    <li><span class="pill wa">관찰</span> 커널 <code>rk3x-i2c feac0000 timeout</code> 0.2초마다(13만 줄). 부팅부터 늘 나와 재시작 원인은 아님.</li>
+    <li><span class="pill wa">관찰</span> mind "vins_odom 늦음" 64번 · 도킹 "PUSH 정지 판정 불가(샘플 없음)" PUSH 3번 모두 · 제어 주기 과대 9번(·04b0) — 모두 자원 부족과 맞는 흔적.</li>
+    <li><span class="pill na">참고</span> 07:17·10:56 "들림"은 감지기 헛신호(7시 무인, ·04b0→·c1cc).</li>
+  </ul>
+</section>
+<section>
+  <h2><span class="no">8</span>4호기 카메라 고장 표시(12-22 밤)</h2>
+  <ul class="tight">
+    <li><code>/edie/node_manager/health</code> = fail, 카메라 <code>missing·gave_up</code>.</li>
+    <li>원인: 20:23 다른 PC(.241)가 켠 <b>도메인 212 격리 비전</b>이 카메라를 잡고 있어, 스택 비전(도메인 30)이 2번 실패 → 감독자 포기.</li>
+    <li>21:39 사용자 지시로 그 비전을 PID로 끔 → 카메라 풀림. 감독자는 다시 켜지 않으므로 <b>스택 다시 켜기 필요</b>(지금 4호기 네트워크에 없음).</li>
+  </ul>
+</section>
+</div>
+
+<section class="row">
+  <h2><span class="no">9</span>정해 주실 것</h2>
+  <table>
+    <tr><th style="width:34%">항목</th><th>고를 것</th><th style="width:16%">맡을 곳</th></tr>
+    <tr><td>VINS 영상 빈틈 고치기 방향</td><td>VINS 받기 줄 나누기(콜백 그룹) · SHM 크기·대기열 키우기 · 비전 출력 줄이기 · VINS 우선순위 주기 — ·68eb 정리 뒤 결정</td><td>·68eb · ·4698</td></tr>
+    <tr><td>잡음 제거 코어</td><td>큰 코어 1개로 줄이기 / 작은 코어 1분 시험 / NPU 이전(조사 결과 보고 뒤)</td><td>Yocto 오디오</td></tr>
+    <tr><td>IMU 가공 실시간 범위·코어 묶기</td><td>읽기 노드처럼 필요한 스레드만 FIFO + <code>taskset -a</code></td><td>.34df</td></tr>
+    <tr><td>도크 기억 저장 실패</td><td>폴더 권한 또는 저장 위치 바꾸기</td><td>Yocto 이미지</td></tr>
+    <tr><td>4호기 스택 다시 켜기</td><td>네트워크 돌아오면 사용자 "보내"</td><td>사용자</td></tr>
+  </table>
+</section>
+
+<footer>
+근거: VINS <code>estimator_nodelet.cpp:484-559</code>(짝짓기 3 ms·스탬프 1 s 기준) · <code>estimator.cpp:4256</code>(HF-GATE, 받은 시각 기준) · 비전 <code>edie_vision_manager.cpp:3450</code>(발행 QoS KeepLast 1 best-effort) · <code>:5090·:5330</code>(흑백·깊이 같은 호출·같은 스탬프) · <code>depth_estimation_app.cpp:531-546</code>(깊이 2단 latest-wins) ·
+IMU <code>edie_imu_node.cpp:522-535</code> · <code>run_vision_isolated.sh:47</code> · <code>pipewire-manager.py:112</code> · <code>edie-filter.conf:11</code>(nice −11, rt 88) · 11시 전 자원 <code>bag/analysis/robot210_vpr_db_20261223/logs/resource_snapshots_before_1100.txt</code>(·04b0).
+숫자 출처가 다른 세션인 것은 이름을 붙임. 이 문서의 원본 HTML·생성기는 같은 폴더(<code>bag/analysis/robot210_vins_priority_20261223/</code>).
+</footer>
+</div>
+</body></html>
