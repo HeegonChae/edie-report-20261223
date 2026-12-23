@@ -29,7 +29,7 @@ footer{color:var(--ink-muted);font-size:12px;border-top:1px solid var(--rule-str
 <header>
   <h1>문제점 한눈에 + 우리 수정 답변</h1>
   <div class="sub">.210 베타 로봇 점검 보고(2026-12-23 11:45 기준)의 문제만 골라, 우리가 무엇을 고쳤고 무엇이 남았는지 짝지어 정리했습니다.</div>
-  <div class="meta">업데이트: 2026-12-23 18:10 KST · <a href="index.html">전체 보고서로 돌아가기</a> · 로봇은 읽기·시험만 했고 영구 이미지 반영은 사용자 결정 전입니다.</div>
+  <div class="meta">업데이트: 2026-12-23 18:20 KST · <a href="index.html">전체 보고서로 돌아가기</a> · 로봇은 읽기·시험만 했고 영구 이미지 반영은 사용자 결정 전입니다.</div>
 </header>
 
 <table>
@@ -38,7 +38,7 @@ footer{color:var(--ink-muted);font-size:12px;border-top:1px solid var(--rule-str
   <tr><td>IMU 가공 노드 실시간 스레드가 큰 코어 4~7 침입</td><td><span class="pill ok">I1·I3 머지 완료 · I2 1차 실기 합격</span> 10분 관찰 미완</td><td>edie_common #86(I3)·edie_vision #38(I1)은 develop·main 머지 완료(PR #87 8bf1d10, #39 88115d7). I2(icm20948 코어 0~1 핀, <code>1cbe216</code>)는 .210 실기 1차 합격: <code>icm20948_read_node</code> FIFO 메인 1/14만 0-1(나머지 13개 0-7), <code>edie_imu_node</code> FIFO 스레드도 0-1, <code>[IMU-READ]</code> 379.5 Hz·fails 0, VINS 5분 02초 무오류. 5분 마감으로 10분 관찰 전 보고·실기 종료.</td></tr>
   <tr><td>잡음 제거(DeepFilter)가 비전 코어 4·5에서 nice −11 선점</td><td><span class="pill wa">P2 불합격·원복</span> 다음 빌드: std 모델·big core 4·5 예정(확인 필요)</td><td>P2(DF 코어 4 하나 + vision 5~7)는 14:44:16~14:49:59 시험 후 underrun 증가로 원복. 담당 작업자가 std 모델·big core 4·5로 다음 빌드 적용 예정(Ubuntu 실측 4·5 코어 CPU 50~60%→20~30%). PC WhisperTurbo 비교에서는 ll_th-15 15.05% vs 보통_th-15 26.88%·문턱 −14 37.63%·−12 31.18% (raw_check 10.75%, 현재 채점 기준)로 악화 → 실기 전 받아쓰기·청취 확인 필요. <b>단 두 측정 창 모두 b34c bringup 재시작(14:40:59) 부하가 섞임</b>: 기준 13:44:16~14:44:16 13건 중 3건(14:41:06/16/25), P2 3건 중 14:44:54·14:45:26이 재시작 4분 안(14:48:40만 떨어짐). 재시작 직후 뺀 깨끗한 기준 약 6건/시간(0.10/분). '새 underrun 0' 미달 불합격 자체는 유지하나 0.22→0.64/분 3배 비교는 근거 약함; 재시작 뒤 10분 이상 조용한 구간에서 같은 길이로 재시험 필요.</td></tr>
   <tr><td>VINS 보호(우선순위·코어) 없음</td><td><span class="pill ok">1번 해결로 현재 불필요</span> 보류·재발 시 재검토</td><td>VINS 재시작 원인은 1번 SHM 문제였고 PR #40 머지 후 39분 재시작 0. VINS 보호(V1/V2)는 예방 조치로 보류하며, 재발하면 nice −5(launch prefix + <code>LimitNICE=-5</code>)를 시험.</td></tr>
-  <tr><td>도크 앵커·전역 ID·배터리 저장 실패(권한 3건)</td><td><span class="pill na">YOCTO OS 담당자에게 전달됨</span> Yocto 반영 대기·미수정</td><td><code>/var/lib/edie/data</code>가 root 755라 edie 계정이 못 씀. 2026-12-23 YOCTO OS 담당자에게 전달됨(사용자 확인). 요청: root:edie 2775, reid·battery 2770, station_anchor.yaml 쓰기 가능.</td></tr>
+  <tr><td>도크 앵커·전역 ID·배터리 저장 실패(권한 3건)</td><td><span class="pill na">YOCTO OS 담당자에게 전달됨</span> 다음 빌드 반영 대기·미수정</td><td><code>/var/lib/edie/data</code>는 root:root 0755 유지(edie-storage가 root 소유 검사). 하위 <code>reid/</code>·<code>battery/</code>·<code>docking/</code>만 각각 root:edie 2770으로 만들고 <code>station_anchor.yaml</code>은 <code>data/docking/</code> 아래에 저장. 2026-12-23 YOCTO OS 담당자 권장으로 예전 root:edie 2775안은 철회.</td></tr>
   <tr><td>bringup 재시작 뒤 충전대에서 자동 언독</td><td><span class="pill wa">원인 확인 · 코드 미변경</span> SW1-2456 도킹 소관</td><td>16:45:35 I2 시험용 bringup 재시작 중 충전 접점이 1초 만에 떨어지자 도킹이 "밀려 빠짐"으로 판단해 16:50:14 자동 언독. 충전 유지 규칙 SW1-2456 소관. 로봇은 16:51:39부터 충전소 앞 약 0.4 m 정지·mind <code>waiting_help</code>.</td></tr>
 </table>
 
@@ -107,7 +107,8 @@ footer{color:var(--ink-muted);font-size:12px;border-top:1px solid var(--rule-str
   <h3>5. 도크 앵커·전역 ID·배터리 저장 실패 — 자료 폴더 권한 3건</h3>
   <p><span class="pill wa">YOCTO OS 담당자에게 전달됨 · Yocto 반영 대기(미수정)</span></p>
   <div class="q"><span>문제</span><code>/var/lib/edie/data</code> 맨 위가 root:root 755라 앱 계정 edie가 <code>reid/</code>(global_id_next)·<code>battery/</code>(battery_state.yaml)·<code>station_anchor.yaml</code> 저장에 실패(ERROR 3건). 재부팅마다 도크 위치 기억을 잃을 수 있습니다.</div>
-  <div class="q"><span>앞으로</span><code>/var/lib/edie/data</code>를 <b>root:edie 2775</b>(setgid+그룹 쓰기)로, <code>reid/</code>·<code>battery/</code>를 <b>root:edie 2770</b>으로 미리 만들고, <code>station_anchor.yaml</code>은 edie가 쓸 수 있게 하는 요청(이미지 반영 뒤 <code>ls -ld</code> 확인·재시작 후 ERROR 0 기대).</div>
+  <div class="q"><span>앞으로(2026-12-23 18:17 YOCTO OS 담당자 권장)</span><code>/var/lib/edie/data</code>는 <b>root:root 0755 유지</b>(소유자를 edie로 바꾸지 않음 — edie-storage가 root 소유를 검사하고, 바꾸면 부팅 시 저장소 초기화 실패 위험). <code>reid/</code>·<code>battery/</code>·<code>docking/</code>을 각각 <b>root:edie 2770</b>으로 미리 만들고, <code>station_anchor.yaml</code>은 새 코드처럼 <code>data/docking/</code> 아래에 저장(tmp+rename 정상). 예전 <code>root:edie 2775</code> 안은 앱이 data 바로 아래 다른 디렉터리도 지울 수 있어 철회.</div>
+  <div class="q"><span>지금 .210</span>아직 옛 <code>edie_localization</code>이라 로그 경로가 <code>/var/lib/edie/data/station_anchor.yaml</code>이고 data가 root:root 0755라 저장 실패(ERROR)가 반복됩니다. <code>station_anchor.yaml</code>은 노드가 앵커를 채택할 때 새로 만드는 학습 기록이라 손으로 채울 필요가 없습니다. 다음 빌드에서 새 경로 <code>data/docking/</code>(root:edie 2770)로 반영되면 해결됩니다.</div>
   <div class="q"><span>전달 상태</span><b>YOCTO OS 담당자에게 전달됨(2026-12-23, 사용자 확인)</b> — Yocto 이미지 반영 대기, 아직 미수정. <code>/usr/sbin/edie-storage</code> APP_STATE_FILES·APP_STATE_TREES 추가 / 서비스 drop-in <code>zz-edie-runtime-account.conf</code> 계정 맞춤 방안(·04b0 자료)도 함께 참고.</div>
 </div>
 
