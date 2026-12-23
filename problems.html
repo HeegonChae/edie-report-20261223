@@ -36,7 +36,7 @@ footer{color:var(--ink-muted);font-size:12px;border-top:1px solid var(--rule-str
   <tr><th>문제</th><th>지금 상태</th><th>우리 수정 답변(한 줄)</th></tr>
   <tr><td>VINS가 영상 1초 빈틈으로 재시작(26/27번)</td><td><span class="pill ok">임시 고침 실기 확인</span> 영구판 조건부 반영 결정 전</td><td>Yocto drop-in이 SHM 없는 loopback 프로필로 덮어 비전 SHM이 0.5 MB가 됨. 비전만 64 MiB 프로필로 바꾸자 빈틈 0.10~0.15 s·재시작 0(30분 재측정 0·최대 0.302 s).</td></tr>
   <tr><td>IMU 가공 노드 실시간 스레드가 큰 코어 4~7 침입</td><td><span class="pill ok">코드 고침·.210 빠른 시험 통과</span></td><td>edie_common 357edf2(FIFO를 init·노드 생성 뒤로) + edie_vision 6a61606(<code>taskset -a</code>). FIFO 15→2개, 15스레드 모두 코어 0~1, 379 Hz·빠짐 0. develop 머지(#86 f99fb77, #38 a2a310f), main PR #87/#39 리뷰 대기.</td></tr>
-  <tr><td>잡음 제거(DeepFilter)가 비전 코어 4·5에서 nice −11 선점</td><td><span class="pill wa">P2 시험 불합격·원복 완료</span> 다음: 경량화 조사</td><td>P2(DF 코어 4 하나 + vision 5~7)를 14:44:16~14:49:59 시험. DF underrun이 0.22/분→0.64/분(3건)으로 늘어 문턱 미달 → 원복. 다음은 DeepFilter 경량화·빌드·DSP 조사(실험 전담 세션 대기).</td></tr>
+  <tr><td>잡음 제거(DeepFilter)가 비전 코어 4·5에서 nice −11 선점</td><td><span class="pill wa">P2 시험 불합격·원복 완료</span> 다음: 경량화 조사</td><td>P2(DF 코어 4 하나 + vision 5~7)를 14:44:16~14:49:59 시험. DF underrun이 0.22/분→0.64/분(3건)으로 늘어 문턱 미달 → 원복. 다음은 DeepFilter 경량화·빌드·DSP 조사(실험 전담 세션 대기). <b>단 두 측정 창 모두 b34c bringup 재시작(14:40:59) 부하가 섞임</b>: 기준 13:44:16~14:44:16 13건 중 3건(14:41:06/16/25), P2 3건 중 14:44:54·14:45:26이 재시작 4분 안(14:48:40만 떨어짐). 재시작 직후 뺀 깨끗한 기준 약 6건/시간(0.10/분). '새 underrun 0' 미달 불합격 자체는 유지하나 0.22→0.64/분 3배 비교는 근거 약함; 재시작 뒤 10분 이상 조용한 구간에서 같은 길이로 재시험 필요.</td></tr>
   <tr><td>VINS 보호(우선순위·코어) 없음</td><td><span class="pill na">후순위·보류(사용자 결정)</span> 미적용</td><td>V1: launch prefix로 VINS만 nice −5 + <code>LimitNICE=-5</code>. vision 몫 감소를 감시하며 A/B 시험. 사용자 go 대기.</td></tr>
   <tr><td>도크 앵커·전역 ID·배터리 저장 실패(권한 3건)</td><td><span class="pill na">YOCTO OS 담당자에게 전달됨</span> Yocto 반영 대기·미수정</td><td><code>/var/lib/edie/data</code>가 root 755라 edie 계정이 못 씀. 2026-12-23 YOCTO OS 담당자에게 전달됨(사용자 확인). 요청: root:edie 2775, reid·battery 2770, station_anchor.yaml 쓰기 가능.</td></tr>
 </table>
@@ -74,7 +74,7 @@ footer{color:var(--ink-muted);font-size:12px;border-top:1px solid var(--rule-str
   <div class="q"><span>문제</span>PipeWire 잡음 제거 프로세스 전체가 코어 4·5에 고정(nice −11). CPU 0.47~0.53코어를 쓰는 일반 계산 스레드가 vision(nice 0)과 같이 깨어나면 CPU 몫을 약 11배 가져갑니다.</div>
   <div class="q"><span>우리 수정 답변</span>P2(DF는 코어 4 하나, vision은 5~7)를 14:44:16에 적용하고 68eb가 시험·복원했습니다.</div>
   <ul>
-    <li><b>결과: 불합격</b> — 적용 뒤 DF underrun 3건(14:44:54·14:45:26·14:48:40), 적용 전 1시간 13건(0.22/분) 대비 <b>0.64/분</b>으로 증가. 합격 문턱 '새 underrun 0' 미달. panic 0, pw-top ERR 그대로.</li>
+    <li><b>결과: 불합격(잠정)</b> — 적용 뒤 DF underrun 3건(14:44:54·14:45:26·14:48:40), 적용 전 1시간 13건(0.22/분) 대비 <b>0.64/분</b>으로 증가. 합격 문턱 '새 underrun 0' 미달. panic 0, pw-top ERR 그대로. <b>단 두 측정 창 모두 b34c bringup 재시작(14:40:59) 부하가 섞임</b>(기준 13건 중 14:41:06/16/25, P2 3건 중 14:44:54·14:45:26이 재시작 4분 안). 재시작 직후 뺀 깨끗한 기준 약 6건/시간(0.10/분)이며, 3배 비교는 근거가 약해 재시작 뒤 10분 이상 조용한 구간에서 같은 길이로 재시험 필요.</li>
     <li><b>참고 측정(20초, 60초 환산)</b>: 코어 busy 82~86%, DF 0.53 core, vision 1.09 core, VINS 0.94 core, VINS 재시작 0·영상 간격 약 0.10 s.</li>
     <li><b>14:49:59 원복 완료</b>: DF 5스레드 4-5, vision 44스레드 4-7·758430 4-5·758435 6-7. 원복 뒤 3분: underrun 0·panic 0·edie_speaker ERR 0·VINS 재시작 0·간격 0.100 s. 로봇 파일 변경은 없음(taskset만).</li>
   </ul>
